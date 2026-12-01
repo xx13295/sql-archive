@@ -241,3 +241,50 @@ export interface HistorySummary {
   startedAt: string;
   finishedAt: string | null;
 }
+
+export interface MenuDbConfig {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  database: string;
+}
+
+export interface MenuExportSettings extends MenuDbConfig {
+  menuNames: string;
+  appIds: string;
+  parentId: string;
+  person: string;
+  scriptVersion: string;
+  remark: string;
+  outputDir: string;
+  rememberPassword: boolean;
+}
+
+export interface MenuConnectionStatus {
+  ok: boolean;
+  serverVersion: string | null;
+  message: string | null;
+}
+
+export interface MenuExportTableStat {
+  table: string;
+  rows: number;
+}
+
+export interface MenuExportPreview {
+  fileName: string;
+  targetPath: string;
+  content: string;
+  tables: MenuExportTableStat[];
+  totalRows: number;
+  guardRecId: string;
+  whereClause: string;
+  warnings: string[];
+}
+
+export interface MenuExportResult {
+  filePath: string;
+  overwritten: boolean;
+  preview: MenuExportPreview;
+}

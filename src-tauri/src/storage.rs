@@ -8,7 +8,8 @@ use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    ArchiveRun, ArchiveSettings, HistorySummary, RunItem, RunStep, ValidationResult,
+    ArchiveRun, ArchiveSettings, HistorySummary, MenuExportSettings, RunItem, RunStep,
+    ValidationResult,
 };
 use crate::util::{now_rfc3339, sha256_bytes};
 
@@ -79,6 +80,41 @@ impl Storage {
             )
             .map_err(|error| AppError::io("保存设置失败", error))?;
         Ok(())
+    }
+
+    pub fn get_menu_settings(&self) -> MenuExportSettings {
+        let connection = self.connection.lock();
+        let value: Option<String> = connection
+            .query_row(
+                "SELECT value FROM settings WHERE key = 'menu_export_settings'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .ok()
+            .flatten();
+        value
+            .and_then(|value| serde_json::from_str::<MenuExportSettings>(&value).ok())
+            .unwrap_or_default()
+    }
+
+    /// 未勾选「记住密码」时不把密码写入本地库。
+    pub fn save_menu_settings(&self, settings: &MenuExportSettings) -> AppResult<MenuExportSettings> {
+        let mut stored = settings.clone();
+        if !stored.remember_password {
+            stored.password.clear();
+        }
+        let value = serde_json::to_string(&stored)
+            .map_err(|error| AppError::internal("SETTINGS_SERIALIZE", error.to_string()))?;
+        let connection = self.connection.lock();
+        connection
+            .execute(
+                "INSERT INTO settings(key, value) VALUES('menu_export_settings', ?1)
+                 ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                params![value],
+            )
+            .map_err(|error| AppError::io("保存导出设置失败", error))?;
+        Ok(stored)
     }
 
     pub fn marks_for_root(&self, root_id: &str) -> AppResult<HashMap<String, (String, String)>> {

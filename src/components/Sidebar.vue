@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { Box, Clock, Setting } from "@element-plus/icons-vue";
+import { Box, Clock, Download, Setting } from "@element-plus/icons-vue";
 import { computed } from "vue";
 import { useAppStore } from "../stores/app";
 
@@ -8,6 +8,7 @@ const version = computed(() => store.info?.version ?? "0.1.0");
 
 const items = [
   { key: "archive", label: "归档工作台", icon: Box },
+  { key: "export", label: "脚本导出", icon: Download },
   { key: "history", label: "操作记录", icon: Clock },
   { key: "settings", label: "设置", icon: Setting }
 ] as const;

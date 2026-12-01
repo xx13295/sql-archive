@@ -4,9 +4,17 @@
 
 - 技术栈：Tauri 2 + Rust + Vue 3 + Element Plus + Pinia + SQLite
 - 产品标识：`cn.bosicloud.sqlarchive`
-- 当前版本：`0.1.3`（首版范围：脚本整理与归档）
+- 当前版本：`0.1.4`
 
 ## 更新记录
+
+### 0.1.4
+
+- 新增「脚本导出」页面（位于「归档工作台」与「操作记录」之间）：从运营端 MySQL 的 `auth_temp_*` 表导出 SaaS 菜单脚本，替代 `create_saas_menu_agent.py`
+- 支持连接测试、生成预览（不落盘）与生成并保存；文件名沿用归档规范 `yyyy-MM-dd_姓名_01__备注_TDSQL_[版本].groovy`
+- 默认值按开收一体化模板预置：应用 ID `5669102018905974829`、脚本版本 `4.5.3.0`
+- 修复输入框聚焦时「浏览器 outline + Element Plus 焦点环」叠成双层蓝框的问题
+- 导出连接与参数保存在本机设置中，可勾选是否记住密码
 
 ### 0.1.3
 
@@ -64,6 +72,26 @@
    - 有冲突时不能执行
 6. 点击「确认并归档」，阅读确认项并勾选；含租户编码警告的脚本需要逐文件确认。
 7. 执行结果显示每一步状态；失败会自动回滚并说明结果。
+
+## 脚本导出
+
+用于把运营端数据库（默认 `dev-operations`）中已配置好的 SaaS 菜单，直接导出成可归档的 Groovy 升级脚本，替代原来的 `create_saas_menu_agent.py`。入口在左侧「脚本导出」，全部逻辑由 Rust 实现，**不依赖本机 Python 环境**。
+
+1. 填写数据库连接（主机 / 端口 / 库 / 用户 / 密码），点「测试连接」确认可达
+2. 填写导出参数：
+   - 菜单名称：`auth_temp_function.name`，多个用逗号分隔
+   - 应用 ID：`auth_temp_application.rec_id`，多个用逗号分隔，用于末尾 `UPDATE ... template_version`；默认填入开收一体化模板固定值 `5669102018905974829`
+   - 父级菜单 ID：可选，对应 `auth_temp_function.parent_id`；留空则不限制父级
+   - 人员姓名 / 脚本版本 / 备注：决定文件名 `yyyy-MM-dd_姓名_01__备注_TDSQL_[版本].groovy`，脚本版本默认 `4.5.3.0`
+3. 「生成预览」：只读查询并生成内容，界面展示各表命中条数、告警与脚本全文，不写文件
+4. 「生成并保存」：重新查询后写入输出目录（同名文件会覆盖，界面会提示）
+
+导出范围与原脚本一致，按顺序处理 7 张表：`auth_temp_function`、`auth_temp_function_item`、`auth_temp_function_product`、`auth_temp_application_function`、`auth_temp_permission`、`auth_temp_permission_item`、`auth_temp_group_permission`。
+
+- 含 `rec_id` 的表会先写 `DELETE ... WHERE rec_id IN (...)`，保证脚本可重复执行
+- BIT 字段输出 `b'0'` / `b'1'`，其余非空值统一加单引号并对 `'` 转义
+- 脚本外层为 `if (notExist("select * from auth_temp_function where REC_ID = ?", [...])) { executeMultiCommand("""...""") }` 守卫
+- 对数据库只做 `SELECT`，不写入任何内容
 
 ## 归档规则
 
@@ -156,7 +184,7 @@ node scripts/make-sandbox.mjs
 pnpm package:release
 ```
 
-产物位于 `release/数据库脚本归档工具-免安装版-0.1.3-x64.exe`，并生成 `SHA256SUMS.txt`、`build-info.txt`。
+产物位于 `release/数据库脚本归档工具-免安装版-0.1.4-x64.exe`，并生成 `SHA256SUMS.txt`、`build-info.txt`。
 免安装版的数据目录固定在 EXE 同目录 `data/sql-archive-v1`；开发/安装版使用系统应用数据目录。
 
 ### macOS 构建

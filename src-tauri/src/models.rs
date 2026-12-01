@@ -383,6 +383,108 @@ pub struct ScriptContent {
     pub has_bom: bool,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuExportSettings {
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+    pub password: String,
+    pub database: String,
+    pub menu_names: String,
+    pub app_ids: String,
+    pub parent_id: String,
+    pub person: String,
+    pub script_version: String,
+    pub remark: String,
+    pub output_dir: String,
+    pub remember_password: bool,
+}
+
+impl Default for MenuExportSettings {
+    fn default() -> Self {
+        Self {
+            host: "172.18.163.23".into(),
+            port: 3306,
+            user: "root".into(),
+            password: String::new(),
+            database: "dev-operations".into(),
+            menu_names: String::new(),
+            app_ids: "5669102018905974829".into(),
+            parent_id: String::new(),
+            person: String::new(),
+            script_version: "4.5.3.0".into(),
+            remark: "auth_temp_function".into(),
+            output_dir: String::new(),
+            remember_password: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuDbConfig {
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+    pub password: String,
+    pub database: String,
+}
+
+impl From<&MenuExportSettings> for MenuDbConfig {
+    fn from(settings: &MenuExportSettings) -> Self {
+        Self {
+            host: settings.host.clone(),
+            port: settings.port,
+            user: settings.user.clone(),
+            password: settings.password.clone(),
+            database: settings.database.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuExportInput {
+    pub config: MenuExportSettings,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuConnectionStatus {
+    pub ok: bool,
+    pub server_version: Option<String>,
+    pub message: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuExportTableStat {
+    pub table: String,
+    pub rows: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuExportPreview {
+    pub file_name: String,
+    pub target_path: String,
+    pub content: String,
+    pub tables: Vec<MenuExportTableStat>,
+    pub total_rows: usize,
+    pub guard_rec_id: String,
+    pub where_clause: String,
+    pub warnings: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuExportResult {
+    pub file_path: String,
+    pub overwritten: bool,
+    pub preview: MenuExportPreview,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PreviewArchiveInput {

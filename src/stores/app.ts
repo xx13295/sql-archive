@@ -3,7 +3,7 @@ import { ref } from "vue";
 import { backend } from "../services/backend";
 import type { AppInfo, ArchiveSettings, RootProfile } from "../contracts/models";
 
-export type AppArea = "archive" | "history" | "settings";
+export type AppArea = "archive" | "export" | "history" | "settings";
 
 export const useAppStore = defineStore("app", () => {
   const area = ref<AppArea>("archive");

@@ -4,6 +4,11 @@ import type {
   ArchiveRun,
   ArchiveSettings,
   HistorySummary,
+  MenuConnectionStatus,
+  MenuDbConfig,
+  MenuExportPreview,
+  MenuExportResult,
+  MenuExportSettings,
   RootProfile,
   ScriptMark,
   TempScanResult,
@@ -58,4 +63,19 @@ export interface IpcCommands {
     result: void;
   };
   test_java: { args: { javaPath?: string | null }; result: import("./models").JavaStatus };
+  get_menu_export_settings: { args: undefined; result: MenuExportSettings };
+  save_menu_export_settings: {
+    args: { settings: MenuExportSettings };
+    result: MenuExportSettings;
+  };
+  test_menu_connection: { args: { config: MenuDbConfig }; result: MenuConnectionStatus };
+  preview_menu_export: {
+    args: { input: { config: MenuExportSettings } };
+    result: MenuExportPreview;
+  };
+  save_menu_export: {
+    args: { input: { config: MenuExportSettings } };
+    result: MenuExportResult;
+  };
+  reveal_export_path: { args: { path: string }; result: void };
 }

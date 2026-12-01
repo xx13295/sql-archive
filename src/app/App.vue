@@ -4,6 +4,7 @@ import TitleBar from "../components/TitleBar.vue";
 import Sidebar from "../components/Sidebar.vue";
 import ArchiveWorkbench from "../features/archive/ArchiveWorkbench.vue";
 import HistoryView from "../features/archive/HistoryView.vue";
+import MenuExportView from "../features/export/MenuExportView.vue";
 import SettingsView from "../features/settings/SettingsView.vue";
 import { useAppStore } from "../stores/app";
 import { useToastStore } from "../stores/toast";
@@ -31,6 +32,7 @@ onMounted(async () => {
         </div>
         <template v-else>
           <ArchiveWorkbench v-if="store.area === 'archive'" />
+          <MenuExportView v-else-if="store.area === 'export'" />
           <HistoryView v-else-if="store.area === 'history'" />
           <SettingsView v-else />
         </template>

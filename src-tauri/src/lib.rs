@@ -8,6 +8,7 @@ mod filename;
 mod industry_tests;
 mod java_bridge;
 mod java_env;
+mod menu_export;
 mod models;
 #[cfg(test)]
 mod pipeline_tests;
@@ -33,8 +34,9 @@ use tauri::{Manager, State};
 use error::{AppError, AppResult};
 use models::{
     AppInfo, ArchivePlan, ArchiveRun, ArchiveSettings, ConfirmArchiveInput, HistorySummary,
-    PreviewArchiveInput, RootProfile, ScriptContent, TempScanResult, ValidateInput,
-    ValidationResult,
+    MenuConnectionStatus, MenuDbConfig, MenuExportInput, MenuExportPreview, MenuExportResult,
+    MenuExportSettings, PreviewArchiveInput, RootProfile, ScriptContent, TempScanResult,
+    ValidateInput, ValidationResult,
 };
 use storage::Storage;
 
@@ -284,6 +286,55 @@ fn test_java(java_path: Option<String>) -> models::JavaStatus {
     java_env::detect_java(java_path.as_deref())
 }
 
+#[tauri::command]
+fn get_menu_export_settings(state: State<'_, AppState>) -> MenuExportSettings {
+    state.storage.get_menu_settings()
+}
+
+#[tauri::command]
+fn save_menu_export_settings(
+    settings: MenuExportSettings,
+    state: State<'_, AppState>,
+) -> AppResult<MenuExportSettings> {
+    state.storage.save_menu_settings(&settings)
+}
+
+#[tauri::command(async)]
+fn test_menu_connection(config: MenuDbConfig) -> MenuConnectionStatus {
+    menu_export::test_connection(&config)
+}
+
+#[tauri::command(async)]
+fn preview_menu_export(input: MenuExportInput) -> AppResult<MenuExportPreview> {
+    menu_export::preview(&input.config)
+}
+
+#[tauri::command(async)]
+fn save_menu_export(input: MenuExportInput) -> AppResult<MenuExportResult> {
+    menu_export::export(&input.config)
+}
+
+/// 在系统文件管理器中定位刚生成的脚本，仅允许打开已存在的本地目录。
+#[tauri::command]
+fn reveal_export_path(path: String) -> AppResult<()> {
+    let target = PathBuf::from(&path);
+    let folder = if target.is_dir() {
+        target
+    } else {
+        target
+            .parent()
+            .map(Path::to_path_buf)
+            .ok_or_else(|| AppError::user("PATH_INVALID", "导出路径缺少上级目录。"))?
+    };
+    if !folder.is_dir() {
+        return Err(AppError::user(
+            "PATH_NOT_FOUND",
+            format!("导出目录不存在：{}", folder.display()),
+        ));
+    }
+    platform::open_path(&folder, false)
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -344,7 +395,13 @@ pub fn run() {
             list_archive_runs,
             take_startup_warnings,
             open_archive_path,
-            test_java
+            test_java,
+            get_menu_export_settings,
+            save_menu_export_settings,
+            test_menu_connection,
+            preview_menu_export,
+            save_menu_export,
+            reveal_export_path
         ])
         .run(tauri::generate_context!())
         .expect("error while running sql-archive");

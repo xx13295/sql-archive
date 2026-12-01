@@ -39,5 +39,15 @@ export const backend = {
   startupWarnings: () => command("take_startup_warnings"),
   openPath: (rootPath: string, path: string, reveal = false) =>
     command("open_archive_path", { rootPath, path, reveal }),
-  testJava: (javaPath?: string | null) => command("test_java", { javaPath })
+  testJava: (javaPath?: string | null) => command("test_java", { javaPath }),
+  menuSettings: () => command("get_menu_export_settings"),
+  saveMenuSettings: (settings: IpcCommands["save_menu_export_settings"]["args"]["settings"]) =>
+    command("save_menu_export_settings", { settings }),
+  testMenuConnection: (config: IpcCommands["test_menu_connection"]["args"]["config"]) =>
+    command("test_menu_connection", { config }),
+  previewMenuExport: (config: IpcCommands["preview_menu_export"]["args"]["input"]["config"]) =>
+    command("preview_menu_export", { input: { config } }),
+  saveMenuExport: (config: IpcCommands["save_menu_export"]["args"]["input"]["config"]) =>
+    command("save_menu_export", { input: { config } }),
+  revealExportPath: (path: string) => command("reveal_export_path", { path })
 };
